@@ -59,6 +59,8 @@ Electron doesn't use. The README explains each one.
 - `scripts/prepare-repository.sh`: signs tested builds for publishing.
 - `scripts/update-upstream.sh`: turns the update checker's changes into a
   pull request.
+- `scripts/release-update.sh`: tags a merged update and starts its
+  publishing build.
 - `scripts/tests/`: tests for these scripts.
 - `scripts/builder-tools.sh`: fetches the pinned
   [flatpak-builder-tools](https://github.com/flatpak/flatpak-builder-tools).
@@ -241,7 +243,8 @@ To set publishing up:
 
 ### Releases
 
-Push a tag such as `v1.2.3` on the commit to package. A numeric packaging
+Push a tag such as `v1.2.3` on the commit to package; merged updates are
+tagged automatically (see [Updating](#updating)). A numeric packaging
 revision, such as `v1.2.3-1`, is also stable. Other suffixes, such as
 `v1.2.4-rc1`, are prereleases: they build and test, but never publish to the
 stable Flatpak repository and never become the latest stable GitHub Release.
@@ -343,17 +346,31 @@ newer, it updates the pins, adds a release to the metainfo file and
 regenerates `generated-sources.json` from the new commit's lockfile. It
 pushes the change to the `update/upstream` branch, opens a pull request and
 starts the Flatpak build of that branch. Its result shows on the pull
-request. After merging the pull request, push a version tag on the commit to
-publish the update.
+request.
 
 The workflow needs **Allow GitHub Actions to create and approve pull
 requests** under **Settings → Actions → General**.
 
+Merging the pull request releases the update. With `PUBLISH_FLATPAK` set,
+`.github/workflows/release-update.yml` tags the merge commit and starts the
+publishing build of that tag, which publishes the repository and creates the
+GitHub Release like a pushed tag. The tag is `v` followed by the newest
+version in the metainfo file, such as `v2.27.0-4`. An update that keeps the
+app version, such as one of libcbor or libfido2 alone, fails the workflow
+without tagging, because that version is tagged already and a new revision
+has to be unused in teams-for-linux-mcp as well (see [Releases](#releases));
+tag it by hand. To release a merged update again, for example after a failed
+build, run **Release update** manually with the pull request's number; it
+reuses a tag already on the merge commit. Set the variable `RELEASE_UPDATES`
+to `false` to tag updates by hand instead.
+
 To merge updates without review, set the variable `AUTO_MERGE_UPDATES` to
 `true`. The workflow then waits for the build, merges the pull request when
-the build and the installed-app checks pass. Publication still waits for a
-version tag; auto-merge does not dispatch a publishing build on `main`. A
-failed build leaves the pull request open.
+the build and the installed-app checks pass. A merge made by a workflow
+doesn't start other workflows, so the update workflow starts **Release
+update** itself. With publishing enabled, upstream releases are then
+published without anyone reviewing them. A failed build leaves the pull
+request open.
 
 Changes pushed to `update/upstream` by anyone but the workflow are kept:
 while the pull request is open, later runs commit newer releases on top of

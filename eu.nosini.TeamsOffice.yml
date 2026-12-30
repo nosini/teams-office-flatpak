@@ -60,8 +60,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/PJK/libcbor.git
-        tag: v0.14.0
-        commit: 6730c20ab487c0b4dc5fb3fea918937085355bac
+        tag: v0.15.2
+        commit: 159421e6d116eec67e0eb7150940c27767298f37
         x-checker-data:
           type: git
           tag-pattern: ^v(\d+\.\d+\.\d+)$
@@ -102,8 +102,8 @@ modules:
         url: https://github.com/nosini/teams-for-linux-mcp.git
         # New source tags pin Teams for Linux as a Git submodule.
         disable-submodules: false
-        tag: office-v2.27.0-4
-        commit: 58b97669fdd168397a7d0ae267a5a8a2d930b2b8
+        tag: office-v2.27.0-5
+        commit: 685ff0d1320e16435744b234fb34cb56481489be
         x-checker-data:
           type: git
           # A -N suffix marks a later app build on the same upstream version.
